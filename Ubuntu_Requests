@@ -1,0 +1,51 @@
+import os
+import requests
+from urllib.parse import urlparse
+from uuid import uuid4
+
+def fetch_image():
+    url = input("Enter the image URL: ").strip()
+
+    # Create directory if it doesn't exist
+    image_dir = "Fetched_Images"
+    os.makedirs(image_dir, exist_ok=True)
+
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()  # Raise HTTPError for bad responses
+
+        # Extract filename from URL or generate one
+        parsed_url = urlparse(url)
+        filename = os.path.basename(parsed_url.path)
+        if not filename or '.' not in filename:
+            filename = f"image_{uuid4().hex}.jpg"  # Default to .jpg
+
+        # Save image in binary mode
+        image_path = os.path.join(image_dir, filename)
+        with open(image_path, 'wb') as f:
+            f.write(response.content)
+
+        print(f"✅ Image saved successfully as '{filename}' in '{image_dir}'.")
+
+    except requests.exceptions.HTTPError as http_err:
+        print(f"❌ HTTP error occurred: {http_err}")
+    except requests.exceptions.ConnectionError:
+        print("❌ Connection error. Please check your internet or the URL.")
+    except requests.exceptions.Timeout:
+        print("❌ Request timed out. Try again later.")
+    except requests.exceptions.RequestException as err:
+        print(f"❌ An error occurred: {err}")
+    except Exception as e:
+        print(f"❌ Unexpected error: {e}")
+
+if __name__ == "__main__":
+    fetch_image()
+
+pip install requests
+
+
+
+
+
+
+
